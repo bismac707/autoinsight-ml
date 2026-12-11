@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoInsight ML — Explainable EDA & Predictive Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AI</div>
+        <div>
+          <h1>AutoInsight <span class="accent">ML</span></h1>
+          <p class="subtitle">Automated Statistical EDA & Explainable Predictive Engine</p>
+        </div>
+      </div>
+      <div class="status-pill" id="apiStatus">
+        <span class="dot"></span>
+        <span id="apiStatusText">Connecting Engine...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Data Source & Upload Hero -->
+    <section class="card hero-card">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">1-Click Intelligence Pipeline</span>
+          <h2>Turn Raw CSV Data into Explainable ML Insights</h2>
+          <p class="muted">
+            Upload any tabular CSV dataset—or launch a curated sample dataset below—to automatically run
+            statistical profiling, outlier detection, Random Forest modeling, and live What-If simulations.
+          </p>
+
+          <div class="sample-pills" id="sampleButtons">
+            <button class="sample-btn" data-sample="student_performance">🎓 Student Math Mastery</button>
+            <button class="sample-btn" data-sample="house_prices">🏠 Real Estate Valuation</button>
+            <button class="sample-btn" data-sample="customer_churn">📉 SaaS Subscription Churn</button>
+          </div>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="csvInput">
+          <input type="file" id="csvInput" accept=".csv" hidden />
+          <div class="drop-icon">📊</div>
+          <strong>Drop your CSV file here or click to browse</strong>
+          <span class="muted small">Auto-detects numeric & categorical features (up to 5,000 rows)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Loading Banner -->
+    <div class="loader-bar hidden" id="loaderBar">
+      <div class="spinner"></div>
+      <span id="loaderText">Running statistical diagnostics & training Auto-ML pipeline...</span>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="error-banner hidden" id="errorBanner"></div>
+
+    <!-- Main Analytical Workspace -->
+    <div id="workspace" class="hidden">
+      <!-- Active Dataset & Target Selector Bar -->
+      <section class="control-bar card">
+        <div class="file-meta">
+          <span class="tag" id="activeFilename">dataset.csv</span>
+          <span class="tag tag-purple" id="taskBadge">Classification</span>
+        </div>
+        <div class="target-picker">
+          <label for="targetSelect">Target Variable to Predict:</label>
+          <select id="targetSelect"></select>
+        </div>
+      </section>
+
+      <!-- KPI Health Strip -->
+      <section class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Data Health Score</span>
+          <strong class="kpi-value health" id="kpiHealth">—</strong>
+          <span class="kpi-sub" id="kpiMissing">0 missing cells</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Dataset Shape</span>
+          <strong class="kpi-value" id="kpiShape">—</strong>
+          <span class="kpi-sub" id="kpiTypes">0 numeric · 0 categorical</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">IQR Outliers Flagged</span>
+          <strong class="kpi-value warn" id="kpiOutliers">—</strong>
+          <span class="kpi-sub">1.5× interquartile threshold</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label" id="kpiMetricLabel">Model Score</span>
+          <strong class="kpi-value accent" id="kpiMetricValue">—</strong>
+          <span class="kpi-sub">5-Fold Cross-Validation</span>
+        </div>
+      </section>
+
+      <!-- Plain-English Narrative Insights -->
+      <section class="card">
+        <div class="section-head">
+          <h3>Executive AI Takeaways</h3>
+          <span class="muted small">Generated from statistical tests & feature importances</span>
+        </div>
+        <ul class="insight-list" id="insightList"></ul>
+      </section>
+
+      <!-- Feature Importance + Interactive What-If Simulator -->
+      <section class="two-col">
+        <div class="card">
+          <div class="section-head">
+            <h3>Feature Importance Drivers</h3>
+            <span class="muted small">Relative predictive weight (%)</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="importanceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card simulator-card">
+          <div class="section-head">
+            <h3>Live "What-If" Predictor</h3>
+            <span class="muted small">Adjust top drivers to simulate outcomes</span>
+          </div>
+          <form id="simulatorForm" class="sim-grid"></form>
+          <div class="sim-result" id="simResult">
+            <span class="sim-label">Predicted Outcome</span>
+            <strong class="sim-output" id="simOutput">—</strong>
+            <div class="prob-bars" id="probBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column Distribution Explorer + Correlations -->
+      <section class="two-col">
+        <div class="card">
+          <div class="section-head">
+            <h3>Column Distribution & Stats</h3>
+            <select id="distColSelect" class="compact-select"></select>
+          </div>
+          <div class="stats-strip" id="colStatsStrip"></div>
+          <div class="chart-wrap">
+            <canvas id="distChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Strongest Feature Correlations</h3>
+            <span class="muted small">Pearson linear correlation (r)</span>
+          </div>
+          <div id="corrList" class="corr-list"></div>
+        </div>
+      </section>
+
+      <!-- Data Preview Table -->
+      <section class="card">
+        <div class="section-head">
+          <h3>Sample Data Preview</h3>
+          <span class="muted small">First 6 records</span>
+        </div>
+        <div class="table-scroll">
+          <table id="previewTable"></table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Built with Python FastAPI, Scikit-Learn, SciPy & Chart.js · AutoInsight ML
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
